@@ -19,8 +19,7 @@ hex viewer · strings/IOC · file-type · entropy · search · stats · diff · 
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY.** Analyze only files you own or are permitted to
-> examine.
+> ⚠️ **AUTHORISED USE ONLY** — Analyze only files you own or are permitted to examine. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -61,6 +60,12 @@ hash — in one place, fast, over SSH, with no dependencies to install.
 - **Hash calculator** — MD5/SHA1/SHA256/SHA512/CRC32/BLAKE2
 - **Signature carver** — carve JPEG/PNG/PDF/ZIP/ELF from blobs
 - Export engine + interactive menu TUI + CLI quick-analyze (`--info/--hash/--entropy/--carve`)
+
+## ⚙️ Requirements
+
+- **Linux**
+- Prebuilt binary: nothing else needed
+- From source: Python 3.8+, standard library only
 
 ## 📥 Install
 
