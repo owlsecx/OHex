@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OHex
+Comment=Hex editor and binary forensics toolkit
+Exec=OHex
+Icon=utilities-terminal
+Terminal=true
+Categories=Security;Development;Utility;
+Keywords=hex;editor;forensics;binary;entropy;carving;owlsec;
