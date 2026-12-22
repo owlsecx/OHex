@@ -8,7 +8,7 @@ version = "1.0"
 description = "Hex editor and binary-forensics toolkit — hex viewer, string/IOC extractor, file-type & magic detection, entropy analyzer, binary search, byte statistics, binary diff, hex patch, structure parser (PE/ELF/ZIP/PDF), data converter, hash calculator, signature carver and export engine, with a CLI quick-analyze mode"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["hex", "editor", "forensics", "binary", "entropy", "carving", "pe", "elf", "magic", "owlsec"]
 classifiers = [
