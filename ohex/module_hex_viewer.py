@@ -18,6 +18,8 @@ def module_hex_viewer():
     data = read_file_bytes(path)
     if data is None:
         return
+    if not data:
+        warn("The file is empty."); return
 
     size        = len(data)
     ftype, _    = detect_magic(data)

@@ -114,7 +114,7 @@ def module_converter():
                 shift = 13
             out = []
             for c in inp:
-                if c.isalpha():
+                if c.isascii() and c.isalpha():
                     base = ord("A") if c.isupper() else ord("a")
                     out.append(chr((ord(c) - base + shift) % 26 + base))
                 else:

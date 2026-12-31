@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import unicodedata
 
+from .extent import file_extent
+
 # ─── MAGIC SIGNATURES DATABASE ───────────────────────────────────────────────
 MAGIC_DB: list[tuple[bytes, str, str]] = [
     # ── Images ────────────────────────────────────────────────
@@ -80,9 +82,42 @@ MAGIC_DB: list[tuple[bytes, str, str]] = [
     (b'#!',                        "Script (shebang)",        ".sh"),
 ]
 
+_RIFF = {b"WAVE": ("WAV Audio", ".wav"), b"AVI ": ("AVI Video", ".avi"), b"WEBP": ("WebP Image", ".webp")}
+
+# other names for the same content: no sign of a hidden type
+_SAME_TYPE = {
+    ".jpg": {".jpeg", ".jpe", ".jfif"}, ".tif": {".tiff"}, ".html": {".htm", ".xhtml"}, ".ogg": {".oga", ".ogv", ".opus"},
+    ".mkv": {".webm", ".mka"}, ".mp4": {".m4a", ".m4v", ".mov", ".3gp"}, ".gz": {".tgz", ".svgz"}, ".bz2": {".tbz2"}, ".xz": {".txz"},
+    ".zip": {".docx", ".xlsx", ".pptx", ".odt", ".ods", ".odp", ".jar", ".war", ".apk", ".epub", ".xpi", ".whl", ".ipa", ".docm", ".xlsm"},
+    ".doc": {".xls", ".ppt", ".msi", ".msg", ".dot", ".xlt"}, ".exe": {".dll", ".sys", ".ocx", ".scr", ".efi", ".cpl", ".mui"},
+    ".elf": {".so", ".o", ".ko", ".bin", ".out", ".a"}, ".db": {".sqlite", ".sqlite3", ".db3"}, ".pem": {".key", ".crt", ".cer"},
+    ".crt": {".pem", ".cer"}, ".xml": {".svg", ".xsd", ".xsl", ".rss", ".plist", ".gpx", ".kml", ".xhtml", ".html"},
+    ".ps": {".eps", ".ai"}, ".ttf": {".tte", ".ttc"}, ".sh": {".py", ".pl", ".rb", ".bash", ".js", ".php"},
+}
+
+
+def extension_fits(expected: str, actual: str) -> bool:
+    """True when the name of the file is normal for its content."""
+    if not expected or not actual or expected == actual or expected == ".txt":
+        return True
+    if actual.startswith(".so") or actual[1:].isdigit():          # libx.so.6
+        return expected == ".elf"
+    return actual in _SAME_TYPE.get(expected, ())
+
+
 def detect_magic(data: bytes) -> tuple[str, str]:
+    if data[:4] == b"RIFF" and bytes(data[8:12]) in _RIFF:
+        return _RIFF[bytes(data[8:12])]
+    if data[4:8] == b"ftyp":
+        return "MP4 / QuickTime Video", ".mp4"
+    if data[:4] == b"\xca\xfe\xba\xbe" and len(data) > 8 and int.from_bytes(data[6:8], "big") >= 45:
+        return "Java Class File", ".class"
     for sig, ftype, ext in MAGIC_DB:
         if data[:len(sig)] == sig:
+            if len(sig) == 2 and sig in (b"BM", b"MZ") and not file_extent(data, 0, {b"BM": "bmp", b"MZ": "pe"}[sig]):
+                if sig == b"BM":
+                    continue
+                return "DOS / MZ Program", ".exe"
             return ftype, ext
     # Fallback: check for UTF-8 / plain text
     try:

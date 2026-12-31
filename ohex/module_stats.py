@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .ui_primitives import warn
 import collections
 import os
 from pathlib import Path
@@ -17,6 +18,8 @@ def module_stats():
     data = read_file_bytes(path)
     if data is None:
         return
+    if not data:
+        warn("The file is empty."); return
 
     size    = len(data)
     cnt     = collections.Counter(data)

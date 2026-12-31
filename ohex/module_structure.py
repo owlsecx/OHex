@@ -43,7 +43,6 @@ def _pe_parse(data: bytes) -> dict:
         pe_type  = {0x10B: "PE32 (32-bit)", 0x20B: "PE32+ (64-bit)"}.get(opt_magic, f"0x{opt_magic:04X}")
         is_dll   = bool(chars & 0x2000)
         is_sys   = bool(chars & 0x1000)
-        is_gui   = False
 
         print(f"    {color('PE Signature   :', C.CYAN)} PE ✔")
         print(f"    {color('Architecture   :', C.CYAN)} {color(arch, C.GREEN)}")
@@ -64,15 +63,15 @@ def _pe_parse(data: bytes) -> dict:
             if base + 40 > len(data):
                 break
             name     = data[base:base+8].rstrip(b"\x00").decode("ascii", errors="replace")
-            vsize    = struct.unpack_from("<I", data, base + 16)[0]
+            vsize    = struct.unpack_from("<I", data, base + 8)[0]
             vrva     = struct.unpack_from("<I", data, base + 12)[0]
-            raw_size = struct.unpack_from("<I", data, base + 20)[0]
+            raw_size = struct.unpack_from("<I", data, base + 16)[0]
             sec_char = struct.unpack_from("<I", data, base + 36)[0]
             flags    = ""
             if sec_char & 0x20000000: flags += "E"  # executable
             if sec_char & 0x40000000: flags += "R"  # readable
             if sec_char & 0x80000000: flags += "W"  # writable
-            sec_name  = f".{name:<10}"
+            sec_name  = f"{name:<10}"
             sec_vrva  = f"0x{vrva:08X}"
             sec_vsize = f"{vsize:>12,}"
             sec_raw   = f"{raw_size:>12,}"
@@ -99,7 +98,6 @@ def _elf_parse(data: bytes) -> dict:
         etype  = struct.unpack_from(f"{fmt}H", data, 16)[0]
         mach   = struct.unpack_from(f"{fmt}H", data, 18)[0]
         entry  = struct.unpack_from(f"{fmt}{'Q' if bits == 2 else 'I'}", data, 24)[0]
-        ph_off = struct.unpack_from(f"{fmt}{'Q' if bits == 2 else 'I'}", data, 32)[0]
         ph_num = struct.unpack_from(f"{fmt}H", data, 56 if bits == 2 else 44)[0]
 
         bits_map    = {1: "32-bit", 2: "64-bit"}
@@ -158,15 +156,16 @@ def _zip_parse(data: bytes) -> dict:
 
 def _pdf_parse(data: bytes) -> dict:
     section("PDF Document Structure")
-    text    = data[:min(len(data), 16384)].decode("latin-1", errors="replace")
+    text    = re.sub(rb"stream\r?\n.*?endstream", b"stream\n", data, flags=re.S).decode("latin-1")
     version = re.search(r"%PDF-(\d+\.\d+)", text)
     pages   = len(re.findall(r"/Type\s*/Page\b", text))
-    has_js  = bool(re.search(r"/JavaScript|/JS\s", text))
+    packed  = len(re.findall(r"/Type\s*/ObjStm\b", text))
+    has_js  = bool(re.search(r"/JavaScript\b|/JS\b", text))
     has_enc = bool(re.search(r"/Encrypt", text))
     embeds  = len(re.findall(r"/EmbeddedFile", text))
     streams = len(re.findall(r"stream\r?\n", text))
     forms   = bool(re.search(r"/AcroForm", text))
-    actions = bool(re.search(r"/OpenAction|/AA\s", text))
+    actions = bool(re.search(r"/OpenAction\b|/AA\b", text))
     uris    = re.findall(r"/URI\s*\(([^)]+)\)", text)
 
     print(f"    {color('PDF Version    :', C.CYAN)} {version.group(1) if version else 'Unknown'}")
@@ -178,6 +177,8 @@ def _pdf_parse(data: bytes) -> dict:
     print(f"    {color('Forms (AcroForm):', C.CYAN)} {color(str(forms), C.YELLOW if forms else C.DIM)}")
     print(f"    {color('Auto-Actions   :', C.CYAN)} {color(str(actions), C.RED if actions else C.DIM)}")
 
+    if packed:
+        warn(f"{packed} compressed object stream(s): objects inside them are not counted here")
     if uris:
         section("Embedded URIs")
         for u in uris[:10]:
@@ -191,7 +192,8 @@ def _pdf_parse(data: bytes) -> dict:
 
     return {"version": version.group(1) if version else None, "pages": pages,
             "javascript": has_js, "encrypted": has_enc,
-            "embedded": embeds, "forms": forms, "auto_actions": actions}
+            "embedded": embeds, "forms": forms, "auto_actions": actions,
+            "compressed_object_streams": packed, "uris": uris[:200]}
 
 def module_structure():
     print_header("Structure Parser — PE / ELF / ZIP / PDF")

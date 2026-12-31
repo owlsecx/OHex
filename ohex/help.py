@@ -19,9 +19,10 @@ HELP_SECTIONS = [
         "[6]   Byte Statistics     Frequency heatmap & distribution chart",
         "[7]   Binary Diff         Compare two files byte-by-byte",
         "[8]   Hex Patch           Modify bytes at offset (non-destructive)",
-        "[9]   Structure Parser    PE / ELF / ZIP / PDF / ELF PHDR deep parse",
+        "[9]   Structure Parser    PE / ELF / ZIP / PDF",
         "[10]  Data Converter      Hex/Dec/Bin/ASCII/Base64/URL/ROT13",
-        "[11]  Hash Calculator     MD5/SHA1/SHA256/SHA512/CRC32/SSDEEP",
+        "[11]  Hash Calculator     MD5/SHA/SHA3/BLAKE2/CRC32",
+        "[12]  Signature Carver    Extract the files inside a blob",
         "[H]   Help                This help page",
         "[0]   Exit                Quit OHex",
     ]),
@@ -47,6 +48,7 @@ HELP_SECTIONS = [
         "  --version    Print version and exit",
         "  --no-color   Disable ANSI colors",
         "  --width N    Set terminal width manually",
+        "  --info --hash --entropy --carve   Quick analysis of FILE",
     ]),
     ("DISCLAIMER", [
         "Use OHex only on files you own or are authorized to analyze.",
@@ -58,7 +60,7 @@ def show_help():
     W = 70
     print()
     print(color("╔" + "═" * W + "╗", C.CYAN))
-    title = "OHex v2.0 — Help & Usage"
+    title = "OHex v2.0.0 — Help & Usage"
     pad = (W - len(title)) // 2
     print(color("║", C.CYAN) + color(" " * pad + title + " " * (W - pad - len(title)), C.BOLD + C.WHITE) + color("║", C.CYAN))
     print(color("╠" + "═" * W + "╣", C.CYAN))

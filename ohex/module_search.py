@@ -74,6 +74,7 @@ def module_search():
 
     info("Searching ...")
     offsets: list[int] = []
+    lengths: dict[int, int] = {}
 
     if pattern_bytes:
         pos = 0
@@ -82,14 +83,15 @@ def module_search():
             pos = idx + 1
 
     elif pattern_re:
-        offsets = [m.start() for m in pattern_re.finditer(data)]
+        lengths = {m.start(): min(m.end() - m.start(), 64) for m in pattern_re.finditer(data) if m.end() > m.start()}
+        offsets = list(lengths)
 
     print()
     print(rule())
     if offsets:
         print(color(f"  [✔] {len(offsets)} match(es) for: {pattern_label}\n", C.GREEN + C.BOLD))
-        plen = len(pattern_bytes) if pattern_bytes else 4
         for off in offsets[:25]:
+            plen   = len(pattern_bytes) if pattern_bytes else lengths[off]
             ctx    = data[max(0, off - 8) : off + plen + 8]
             hi_set = set(range(off, off + plen))
             lines  = render_hex(ctx, offset=max(0, off - 8), highlight=hi_set)

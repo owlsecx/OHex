@@ -31,14 +31,17 @@ def module_patch():
         except ValueError:
             err("Invalid offset (use hex)."); continue
 
-        if off >= len(buf):
-            err(f"Offset 0x{off:X} exceeds file size (0x{len(buf):X})."); continue
+        if off < 0 or off >= len(buf):
+            err(f"Offset 0x{off:X} is outside the file (0x{len(buf):X})."); continue
 
         hex_str = input(color("  [»] New bytes (hex, e.g. 90 90 90): ", C.CYAN)).strip()
         try:
             new_bytes = bytes.fromhex(hex_str.replace(" ", "").replace(":", ""))
         except ValueError:
             err("Invalid hex bytes."); continue
+
+        if not new_bytes:
+            err("No bytes given."); continue
 
         if off + len(new_bytes) > len(buf):
             err(f"Patch extends beyond file end (file size: 0x{len(buf):X})."); continue
@@ -47,7 +50,7 @@ def module_patch():
 
         # Preview
         print()
-        ctx_before = render_hex(data[max(0, off - 8) : off + len(new_bytes) + 8],
+        ctx_before = render_hex(bytes(buf)[max(0, off - 8) : off + len(new_bytes) + 8],
                                 offset=max(0, off - 8))
         print(color("  Before:", C.YELLOW))
         for l in ctx_before: print(l)

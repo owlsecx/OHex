@@ -74,7 +74,7 @@ def main_menu():
         elif choice in MODULE_MAP:
             try:
                 MODULE_MAP[choice]()
-            except KeyboardInterrupt:
+            except (KeyboardInterrupt, EOFError):
                 print(color("\n  [!] Module interrupted.", C.YELLOW))
             pause()
         else:

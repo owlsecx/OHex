@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ohex"
-version = "1.0"
+version = "2.0.0"
 description = "Hex editor and binary-forensics toolkit — hex viewer, string/IOC extractor, file-type & magic detection, entropy analyzer, binary search, byte statistics, binary diff, hex patch, structure parser (PE/ELF/ZIP/PDF), data converter, hash calculator, signature carver and export engine, with a CLI quick-analyze mode"
 readme = "README.md"
 requires-python = ">=3.8"

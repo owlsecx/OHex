@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .ui_primitives import warn
 import collections
 import math
 import os
@@ -38,6 +39,8 @@ def module_entropy():
     data = read_file_bytes(path)
     if data is None:
         return
+    if not data:
+        warn("The file is empty."); return
 
     size = len(data)
     info(f"Analyzing {fmt_size(size)} ...")
@@ -79,7 +82,8 @@ def module_entropy():
     # Chi-square test for randomness
     if size >= 256:
         expected = size / 256.0
-        counts   = [collections.Counter(data).get(b, 0) for b in range(256)]
+        seen     = collections.Counter(data)
+        counts   = [seen.get(b, 0) for b in range(256)]
         chi2     = sum((c - expected) ** 2 / expected for c in counts)
         section("Chi-Square Randomness Test")
         print(f"    {color('χ² value:', C.CYAN)} {chi2:.2f}  "

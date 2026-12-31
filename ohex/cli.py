@@ -4,18 +4,17 @@ import argparse
 import hashlib
 import json
 import textwrap
-from pathlib import Path
 
 from . import colours as clr
 from .file_io import read_file_bytes
 from .identity_constants import __author__, __site__, __version__
 from .magic_db import detect_magic
-from .module_carve import carve_signatures
+from .module_carve import carve_folder, carve_signatures
 from .module_entropy import compute_entropy, entropy_label
 
 # ─── CLI ENTRY POINT ─────────────────────────────────────────────────────────
 def _quick_analyze(path: str, mode: str) -> int:
-    """Non-interactive quick analysis for scripting (NEW v1.1)."""
+    """Non-interactive quick analysis for scripting."""
     data = read_file_bytes(path)
     if data is None:
         return 2
@@ -38,7 +37,7 @@ def _quick_analyze(path: str, mode: str) -> int:
         print(f"magic: {ftype}")
         return 0
     if mode == "carve":
-        finds = carve_signatures(data, Path("/tmp/ohex_carve"))
+        finds = carve_signatures(data, carve_folder(path))
         print(json.dumps(finds, indent=2))
         return 0
     if mode == "info":
@@ -68,7 +67,7 @@ def _parse_args():
           OHex sample.bin --info       # quick JSON summary
           OHex sample.bin --hash
           OHex sample.bin --entropy
-          OHex dump.bin --carve        # carve known signatures to /tmp/ohex_carve
+          OHex dump.bin --carve        # extract the files inside to a new folder
 
         Author  : {__author__}
         Website : {__site__}

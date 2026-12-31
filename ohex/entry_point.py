@@ -1,25 +1,16 @@
 from __future__ import annotations
 
-import signal
+from .interrupt import single_interrupt
 import sys
 
-from . import colours as clr
 from .colours import C, color
 from .menu import main_menu
 from .cli import _parse_args, _quick_analyze
 from .ui_primitives import err
 
 
-# ─── SIGNAL HANDLER ──────────────────────────────────────────────────────────
-def _sig_handler(sig, frame):
-    print(color("\n\n[!] Interrupted — exiting cleanly.\n", C.YELLOW))
-    sys.exit(0)
-
-signal.signal(signal.SIGINT,  _sig_handler)
-signal.signal(signal.SIGTERM, _sig_handler)
-
-
 def main() -> None:
+    single_interrupt()
     args = _parse_args()
     mode = None
     if args.info:
@@ -35,4 +26,7 @@ def main() -> None:
             err("FILE required for --info/--hash/--entropy/--carve")
             sys.exit(2)
         sys.exit(_quick_analyze(args.file, mode))
-    main_menu()
+    try:
+        main_menu()
+    except (KeyboardInterrupt, EOFError):
+        print(color("\n\n[!] Interrupted — exiting cleanly.\n", C.YELLOW))

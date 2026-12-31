@@ -1,6 +1,5 @@
 [Desktop Entry]
 Type=Application
-Version=1.0
 Name=OHex
 Comment=Hex editor and binary forensics toolkit
 Exec=OHex

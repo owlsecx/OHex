@@ -59,6 +59,8 @@ def module_strings():
     for s, _, offset in all_strings:
         for cat, pat in _IOC_PATTERNS.items():
             for m in pat.finditer(s):
+                if cat == "IPs" and any(int(p) > 255 for p in m.group().split(":")[0].split(".")):
+                    continue
                 iocs[cat].append((m.group(), offset))
 
     print()

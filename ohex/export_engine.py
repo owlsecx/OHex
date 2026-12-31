@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .html_report import report_page
 import json
 from datetime import datetime
 
@@ -10,9 +11,17 @@ from .ui_primitives import err, get_stamp, ok
 # ─── EXPORT ENGINE ───────────────────────────────────────────────────────────
 def export_results(data: dict, prefix: str = "ohex"):
     print()
-    choice = input(color("  [?] Export? [J]SON / [T]XT / [N]one: ", C.YELLOW)).strip().upper()
+    choice = input(color("  [?] Export? [H]TML / [J]SON / [T]XT / [N]one: ", C.YELLOW)).strip().upper()
     stamp  = get_stamp()
-    if choice == "J":
+    if choice == "H":
+        fname = f"{prefix}_{stamp}.html"
+        try:
+            with open(fname, "w", encoding="utf-8") as f:
+                f.write(report_page(data))
+            ok(f"HTML saved: {fname}")
+        except OSError as e:
+            err(f"Export failed: {e}")
+    elif choice == "J":
         fname = f"{prefix}_{stamp}.json"
         try:
             with open(fname, "w", encoding="utf-8") as f:

@@ -9,7 +9,8 @@ from .colours import C, color, rule
 from .export_engine import export_results
 from .file_io import fmt_size, get_file_path, read_file_bytes
 from .hex_renderer import render_hex
-from .magic_db import MAGIC_DB, detect_magic
+from .magic_db import detect_magic, extension_fits
+from .module_carve import carve_signatures
 from .ui_primitives import print_header, section
 
 # ─── MODULE 3: FILE TYPE DETECTOR ────────────────────────────────────────────
@@ -46,7 +47,7 @@ def module_filetype():
     print(rule())
 
     # Extension mismatch
-    if fext and ext_actual and fext != ext_actual:
+    if not extension_fits(fext, ext_actual):
         print()
         print(color("  ╔══════════════════════════════════════════════════╗", C.RED))
         print(color("  ║  ⚠  EXTENSION MISMATCH DETECTED!                ║", C.RED + C.BOLD))
@@ -60,31 +61,23 @@ def module_filetype():
         print(line)
 
     # Embedded signature scan
-    section("Embedded Signature Scan")
-    found_embedded: list[tuple[int, str, bytes]] = []
-    for sig, etype, eext in MAGIC_DB:
-        pos = 0
-        while len(found_embedded) < 50:
-            idx = data.find(sig, pos)
-            if idx == -1 or idx == 0:
-                break
-            found_embedded.append((idx, etype, sig))
-            pos = idx + 1
+    section("Files Inside")
+    found_embedded = [f for f in carve_signatures(data) if f["offset"]]
 
     if found_embedded:
-        print(color(f"  [!] Found {len(found_embedded)} embedded signature(s)!\n", C.YELLOW + C.BOLD))
-        for off, etype, sig in found_embedded[:15]:
-            print(f"    {color(f'0x{off:08X}', C.CYAN)}  {color(etype, C.WHITE):<35} "
-                  f"{color(sig[:8].hex().upper(), C.DIM)}")
+        print(color(f"  [!] Found {len(found_embedded)} embedded file(s)!\n", C.YELLOW + C.BOLD))
+        for f in found_embedded[:15]:
+            where = f"0x{f['offset']:08X}"
+            print(f"    {color(where, C.CYAN)}  {color(f['type'], C.WHITE)}  {f['size']:,} bytes  {color(f['state'], C.DIM)}")
         if len(found_embedded) > 15:
             print(color(f"    … {len(found_embedded) - 15} more", C.DIM))
     else:
-        print(color("  [–] No embedded signatures found.", C.DIM))
+        print(color("  [–] No embedded files found.", C.DIM))
 
     export_results({
         "file": path, "size": size,
         "detected_type": ftype, "expected_ext": fext, "actual_ext": ext_actual,
-        "extension_mismatch": fext != ext_actual if (fext and ext_actual) else False,
+        "extension_mismatch": not extension_fits(fext, ext_actual),
         "hashes": {"md5": md5, "sha1": sha1, "sha256": sha256, "crc32": f"{crc32:08X}"},
-        "embedded": [{"offset": f"0x{o:X}", "type": t} for o, t, _ in found_embedded],
+        "embedded": [{"offset": f"0x{f['offset']:X}", "type": f["type"], "size": f["size"], "state": f["state"]} for f in found_embedded],
     }, f"ohex_filetype_{Path(path).stem}")

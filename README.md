@@ -4,22 +4,23 @@
 hex viewer · strings/IOC · file-type · entropy · search · stats · diff · patch · structure · converter · hash · carver</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000" alt="Category OForensics"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3.8+"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
   <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OHex/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OHex/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Analyze only files you own or are permitted to examine. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED USE ONLY.** Analyze only files you own or are permitted to
+> examine.
 
 ## 📌 Overview
 
@@ -58,14 +59,16 @@ hash — in one place, fast, over SSH, with no dependencies to install.
 - **Structure parser** — PE / ELF / ZIP / PDF deep parse
 - **Data converter** — Hex/Dec/Bin/ASCII/B64/URL/XOR/Caesar
 - **Hash calculator** — MD5/SHA1/SHA256/SHA512/CRC32/BLAKE2
-- **Signature carver** — carve JPEG/PNG/PDF/ZIP/ELF from blobs
+- **Signature carver** — JPEG, PNG, GIF, PDF, ZIP, GZIP, ELF, PE, RAR and 7z; the structure
+  is followed to its exact end, so an extracted file equals the original
+- **Reports** — HTML, JSON and TXT for every module
 - Export engine + interactive menu TUI + CLI quick-analyze (`--info/--hash/--entropy/--carve`)
 
 ## ⚙️ Requirements
 
-- **Linux**
-- Prebuilt binary: nothing else needed
-- From source: Python 3.8+, standard library only
+- **OS:** Linux (Debian / Owl OS / Ubuntu / Kali / Arch)
+- **Python:** 3.8+
+- **Dependencies:** Python standard library only (no external pip packages required)
 
 ## 📥 Install
 
@@ -81,32 +84,42 @@ pip install .          # installs the `OHex` command
 ```bash
 OHex                         # interactive TUI
 OHex sample.bin --info       # quick JSON summary
-OHex sample.bin --hash       # MD5/SHA/CRC32/BLAKE2
+OHex sample.bin --hash       # MD5, SHA-1, SHA-256, SHA-512
 OHex sample.bin --entropy    # entropy score
 OHex dump.bin --carve        # carve known signatures
 ```
 
+`--carve` writes to a new folder `ohex_carve_<name>_<time>` in the current directory.
+
 ## 🗂️ Project layout
 
 A Python package (`ohex/`): `colours`, `identity_constants`, `banner`, `help`,
-`ui_primitives`, `file_io`, `export_engine`, `magic_db`, `hex_renderer`, the
+`ui_primitives`, `file_io`, `extent`, `htmlkit`, `html_report`, `interrupt`, `export_engine`, `magic_db`, `hex_renderer`, the
 module files (`module_hex_viewer`, `module_strings`, `module_filetype`,
 `module_entropy`, `module_search`, `module_stats`, `module_diff`,
 `module_patch`, `module_structure`, `module_converter`, `module_hash`,
 `module_carve`), `menu`, `cli` and `entry_point`.
 
+---
+
 ## 🤝 Feedback and security
 
 Report suspected vulnerabilities privately to **team@owlsec.org**. See the [security policy](https://github.com/owlsecx/owl-os/blob/main/SECURITY.md).
 
-For non-security bugs and suggestions, [open an issue](https://github.com/owlsecx/OHex/issues).
+For non-security bugs and suggestions, [open an issue](https://github.com/owlsecx/OHex/issues). Pull requests are welcome.
 
-See [TRUST.md](https://github.com/owlsecx/owl-os/blob/main/TRUST.md) for release verification and licensing information.
+---
 
 ## 📦 Part of OwlSec Toolkit
 
 This tool is part of the [OwlSec collection](https://github.com/owlsecx/owl-os#tools) of 313 open-source tools. [Owl OS 1.0 Security Core](https://owlsec.org) includes 275+ original tools and 100+ industry-standard tools.
 
+🔗 [owlsec.org](https://owlsec.org)
+
+---
+
 ## ©️ License
 
-© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU General Public License v3.0 only](LICENSE) (SPDX: `GPL-3.0-only`).
+© 2026 Khaled.s.Haddad / Owlsec LLC
+
+Released under the [GNU General Public License v3.0 only](LICENSE) (SPDX: `GPL-3.0-only`).
